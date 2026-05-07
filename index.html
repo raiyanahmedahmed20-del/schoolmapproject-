@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AES Prasad Nagar</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --bg: #0c0c0c;
+  --white: #f0f0f0;
+  --mid: #5a5a5a;
+  --dim: #2a2a2a;
+  --border: #222;
+}
+
+body {
+  background: 
+    linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)),
+    url(aes.jpg) no-repeat center center;
+
+  background-size: cover;
+  color: var(--white);
+  font-family: 'DM Mono', monospace;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── HEADER ── */
+header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.h-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.h-sub {
+  font-size: 0.6rem;
+  color: var(--mid);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+.h-meta { display: flex; gap: 20px; }
+.h-stat { text-align: right; }
+.h-stat-n {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.h-stat-l { font-size: 0.58rem; color: var(--mid); letter-spacing: 0.15em; text-transform: uppercase; }
+
+/* ── DESKTOP LAYOUT ── */
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  height: calc(100vh - 77px);
+}
+
+/* ── LEFT (building) ── */
+.left {
+  padding: 48px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+.left::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.building-scene {
+  perspective: 1100px;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.building {
+  transform-style: preserve-3d;
+  transform: rotateX(-6deg) rotateY(37deg);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  align-items: center;
+}
+
+/* SLAB */
+.slab {
+  position: relative;
+  width: 620px;
+  height: 72px;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition: filter 0.25s;
+}
+.slab:hover { filter: brightness(1.18); }
+
+.slab-face {
+  position: absolute;
+  inset: 0;
+  background: var(--dim);
+  border: 1px solid #333;
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  gap: 20px;
+  transition: border-color 0.2s, background 0.2s;
+}
+.slab:hover .slab-face, .slab.active .slab-face {
+  background: #1e1e1e;
+  border-color: #555;
+}
+.slab.active .slab-face { border-color: var(--white); }
+
+.slab-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--mid);
+  min-width: 68px;
+  text-transform: uppercase;
+  transition: color 0.2s;
+}
+.slab.active .slab-num { color: var(--white); }
+
+.slab-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #888;
+  flex: 1;
+  transition: color 0.2s;
+}
+.slab:hover .slab-name, .slab.active .slab-name { color: var(--white); }
+
+.slab-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: flex-end;
+  max-width: 300px;
+}
+.slab-tag {
+  font-size: 0.53rem;
+  letter-spacing: 0.06em;
+  padding: 2px 7px;
+  border: 1px solid #2e2e2e;
+  color: #444;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+.slab:hover .slab-tag, .slab.active .slab-tag { border-color: #444; color: #777; }
+
+.slab-r {
+  position: absolute;
+  width: 16px; height: 72px;
+  right: -16px; top: 0;
+  background: #141414;
+  border: 1px solid #1e1e1e;
+  transform: rotateY(90deg) translateZ(-8px) translateX(8px);
+  transform-origin: right center;
+}
+.slab-b {
+  position: absolute;
+  width: 620px; height: 16px;
+  left: 0; bottom: -16px;
+  background: #0e0e0e;
+  border: 1px solid #181818;
+  transform: rotateX(-90deg) translateZ(-8px) translateY(8px);
+  transform-origin: bottom center;
+}
+
+.slab-gap {
+  width: 620px;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #2a2a2a, transparent);
+}
+
+/* floor nav dots */
+.floor-dots {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: absolute;
+  left: 40px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+}
+.fdot-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+.fdot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: #333;
+  transition: background 0.2s, transform 0.2s;
+  flex-shrink: 0;
+}
+.fdot-wrap:hover .fdot, .fdot-wrap.active .fdot { background: var(--white); transform: scale(1.5); }
+.fdot-lbl {
+  position: absolute;
+  left: 14px;
+  font-size: 0.52rem;
+  color: #333;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: color 0.2s;
+}
+.fdot-wrap:hover .fdot-lbl, .fdot-wrap.active .fdot-lbl { color: #666; }
+
+/* ── RIGHT PANEL ── */
+.right {
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.panel-top {
+  padding: 24px 24px 0;
+  flex-shrink: 0;
+}
+.panel-floor-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: 6px;
+}
+.panel-floor-desc {
+  font-size: 0.63rem;
+  color: var(--mid);
+  line-height: 1.65;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.rooms-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 24px;
+  scrollbar-width: thin;
+  scrollbar-color: #222 transparent;
+}
+.rooms-scroll::-webkit-scrollbar { width: 2px; }
+.rooms-scroll::-webkit-scrollbar-thumb { background: #222; }
+
+.sec-lbl {
+  font-size: 0.52rem;
+  letter-spacing: 0.25em;
+  color: #3a3a3a;
+  text-transform: uppercase;
+  margin: 14px 0 6px;
+}
+.sec-lbl:first-child { margin-top: 0; }
+
+.room-row {
+  display: flex;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #161616;
+  cursor: pointer;
+  gap: 10px;
+  transition: padding-left 0.15s;
+}
+.room-row:hover, .room-row.sel { padding-left: 8px; }
+.room-row.sel .rr-name { color: var(--white); }
+.room-row.sel .rr-num  { color: #888; }
+
+.rr-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.t-class   { background: #484848; }
+.t-lab     { background: var(--white); }
+.t-office  { background: #777; }
+.t-special { background: #555; }
+.t-wash    { background: transparent; border: 1px solid #444; }
+.t-sport   { background: #333; border: 1px solid #555; }
+
+.rr-name {
+  font-size: 0.7rem;
+  color: #666;
+  flex: 1;
+  transition: color 0.15s;
+  letter-spacing: 0.01em;
+}
+.room-row:hover .rr-name { color: #ccc; }
+
+.rr-num {
+  font-size: 0.58rem;
+  color: #333;
+  letter-spacing: 0.1em;
+  flex-shrink: 0;
+  transition: color 0.15s;
+}
+.room-row:hover .rr-num { color: #666; }
+
+/* Detail pane */
+.detail-pane {
+  border-top: 1px solid var(--border);
+  padding: 18px 24px;
+  flex-shrink: 0;
+  min-height: 116px;
+  background: #080808;
+}
+.dp-empty {
+  font-size: 0.58rem;
+  color: #2a2a2a;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  height: 80px;
+  display: flex;
+  align-items: center;
+}
+.dp-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--white);
+}
+.dp-name {
+  font-size: 0.68rem;
+  color: #666;
+  margin: 3px 0 12px;
+}
+.dp-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+.dp-cell { background: #111; padding: 7px 10px; }
+.dpc-l { font-size: 0.5rem; color: #3a3a3a; letter-spacing: 0.15em; text-transform: uppercase; }
+.dpc-v { font-size: 0.67rem; color: #aaa; margin-top: 2px; }
+
+/* ── MOBILE FLOOR TABS ── */
+.mobile-floor-tabs {
+  display: none;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border);
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  background: var(--bg);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.mobile-floor-tabs::-webkit-scrollbar { display: none; }
+.mft-inner {
+  display: flex;
+  min-width: max-content;
+  padding: 0 16px;
+}
+.mft-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 18px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: border-color 0.2s;
+  white-space: nowrap;
+  background: none;
+  border-left: none;
+  border-right: none;
+  border-top: none;
+  color: inherit;
+  font-family: inherit;
+  gap: 2px;
+}
+.mft-btn.active { border-bottom-color: var(--white); }
+.mft-label {
+  font-family: 'Syne', sans-serif;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #555;
+  transition: color 0.2s;
+}
+.mft-btn.active .mft-label { color: var(--white); }
+.mft-sub {
+  font-size: 0.5rem;
+  color: #333;
+  letter-spacing: 0.1em;
+  transition: color 0.2s;
+}
+.mft-btn.active .mft-sub { color: #666; }
+
+/* ── MOBILE BUILDING VIEW ── */
+.mobile-building {
+  display: none;
+  padding: 20px 16px 16px;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+.mobile-building::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.mb-scene {
+  perspective: 800px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+}
+.mb-building {
+  transform-style: preserve-3d;
+  transform: rotateX(-4deg) rotateY(25deg) scale(0.7);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: center;
+}
+/* slabs reuse same styles but widths handled via JS for mobile */
+
+/* ── MOBILE PANEL ── */
+.mobile-panel {
+  display: none;
+}
+.mobile-panel-top {
+  padding: 16px 16px 0;
+}
+.mobile-panel-top .panel-floor-name { font-size: 1.25rem; }
+.mobile-panel-top .panel-floor-desc { font-size: 0.6rem; }
+
+/* ── ROOM DETAIL MODAL (mobile) ── */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  z-index: 100;
+  align-items: flex-end;
+}
+.modal-overlay.open { display: flex; }
+.modal-sheet {
+  width: 100%;
+  background: #0e0e0e;
+  border-top: 1px solid #333;
+  padding: 24px 20px 32px;
+  animation: slideUp 0.22s ease-out;
+}
+@keyframes slideUp {
+  from { transform: translateY(100%); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+.modal-handle {
+  width: 40px; height: 3px;
+  background: #333;
+  border-radius: 2px;
+  margin: 0 auto 20px;
+}
+.modal-close {
+  position: absolute;
+  top: 16px; right: 16px;
+  background: none; border: none;
+  color: #555; font-size: 1.1rem;
+  cursor: pointer; padding: 4px 8px;
+  font-family: inherit;
+}
+
+/* ── TABLET (768px – 1024px) ── */
+@media (max-width: 1024px) {
+  .layout {
+    grid-template-columns: 1fr 260px;
+  }
+  .slab { width: 480px; height: 64px; }
+  .slab-b { width: 480px; }
+  .slab-gap { width: 480px; }
+  .slab-name { font-size: 0.72rem; }
+  .slab-tags { max-width: 180px; }
+  .slab-tag { font-size: 0.48rem; }
+}
+
+/* ── MOBILE (≤ 768px) ── */
+@media (max-width: 768px) {
+  /* hide desktop layout */
+  .layout { display: none; }
+
+  /* show mobile components */
+  .mobile-floor-tabs { display: block; }
+  .mobile-building   { display: block; }
+  .mobile-panel      { display: block; }
+
+  header {
+    padding: 14px 16px 12px;
+    gap: 8px;
+  }
+  .h-title { font-size: 0.95rem; }
+  .h-stat-n { font-size: 1.1rem; }
+  .h-meta { gap: 14px; }
+
+  .mb-building {
+    transform: rotateX(-4deg) rotateY(20deg);
+  }
+}
+
+/* ── SMALL MOBILE (≤ 480px) ── */
+@media (max-width: 480px) {
+  .h-sub { display: none; }
+  .mb-building {
+    transform: rotateX(-3deg) rotateY(15deg) scale(0.92);
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <div>
+    <div class="h-title">AES Prasad Nagar</div>
+    <div class="h-sub">Andhra Education Society · Campus Map</div>
+  </div>
+  <div class="h-meta">
+    <div class="h-stat"><div class="h-stat-n">4</div><div class="h-stat-l">Floors</div></div>
+    <div class="h-stat"><div class="h-stat-n">60+</div><div class="h-stat-l">Rooms</div></div>
+    <div class="h-stat"><div class="h-stat-n">6</div><div class="h-stat-l">Labs</div></div>
+  </div>
+</header>
+
+<!-- ── DESKTOP LAYOUT ── -->
+<div class="layout">
+  <div class="left">
+    <div class="floor-dots" id="floorDots"></div>
+    <div class="building-scene">
+      <div class="building" id="building"></div>
+    </div>
+  </div>
+  <div class="right">
+    <div class="panel-top">
+      <div class="panel-floor-name" id="panelName"></div>
+      <div class="panel-floor-desc" id="panelDesc"></div>
+    </div>
+    <div class="rooms-scroll" id="roomsScroll"></div>
+    <div class="detail-pane" id="detailPane">
+      <div class="dp-empty">— select a room —</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── MOBILE FLOOR TABS ── -->
+<div class="mobile-floor-tabs" id="mobileFloorTabs"></div>
+
+<!-- ── MOBILE BUILDING ── -->
+<div class="mobile-building" id="mobileBuildingWrap">
+  <div class="mb-scene">
+    <div class="mb-building" id="mobileBuilding"></div>
+  </div>
+</div>
+
+<!-- ── MOBILE PANEL ── -->
+<div class="mobile-panel">
+  <div class="mobile-panel-top">
+    <div class="panel-floor-name" id="mobilePanelName"></div>
+    <div class="panel-floor-desc" id="mobilePanelDesc"></div>
+  </div>
+  <div class="rooms-scroll" id="mobileRoomsScroll" style="padding:12px 16px; overflow-y:visible; min-height:0;"></div>
+</div>
+
+<!-- ── MOBILE DETAIL MODAL ── -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal-sheet" id="modalSheet" style="position:relative;">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="document.getElementById('modalOverlay').classList.remove('open')">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+const DATA = {
+  ground: {
+    name: "Ground Floor",
+    desc: "Admin core. XII classrooms, Chemistry Lab, Pre-Primary & Pre-School blocks, Stage, Drawing & Arts rooms, Sports rooms, Badminton courts.",
+    sections: [
+      { label: "Administration", rooms: [
+        { id:"101", num:"101", name:"Manager's Room",        type:"office",  grade:"Admin",       cap:"—"   },
+        { id:"102", num:"102", name:"Office",                type:"office",  grade:"Admin",       cap:"—"   },
+        { id:"103", num:"103", name:"Vice Principal's Room", type:"office",  grade:"Admin",       cap:"—"   },
+      ]},
+      { label: "Classes", rooms: [
+        { id:"104", num:"104", name:"Class X A",      type:"class", grade:"X",           cap:"~40" },
+        { id:"105", num:"105", name:"Class X B",      type:"class", grade:"X",           cap:"~40" },
+        { id:"106", num:"106", name:"XII Commerce A", type:"class", grade:"XII",         cap:"~35" },
+        { id:"107", num:"107", name:"XII Science",    type:"class", grade:"XII",         cap:"~35" },
+        { id:"108", num:"108", name:"XII Commerce B", type:"class", grade:"XII",         cap:"~35" },
+        { id:"207", num:"207", name:"Pre Primary C",  type:"class", grade:"Pre-Primary", cap:"~25" },
+        { id:"205", num:"205", name:"Pre School A",   type:"class", grade:"Pre-School",  cap:"~25" },
+        { id:"201", num:"201", name:"Pre Primary B",  type:"class", grade:"Pre-Primary", cap:"~25" },
+        { id:"202", num:"202", name:"Pre Primary A",  type:"class", grade:"Pre-Primary", cap:"~25" },
+        { id:"203", num:"203", name:"Pre School C",   type:"class", grade:"Pre-School",  cap:"~25" },
+        { id:"204", num:"204", name:"Pre School B",   type:"class", grade:"Pre-School",  cap:"~25" },
+      ]},
+      { label: "Labs & Facilities", rooms: [
+        { id:"206", num:"206", name:"Chemistry Lab",    type:"lab",     grade:"XI–XII", cap:"~30"  },
+        { id:"STG", num:"—",   name:"Stage",            type:"special", grade:"All",    cap:"200+" },
+        { id:"DR",  num:"—",   name:"Drawing Room",     type:"special", grade:"All",    cap:"~30"  },
+        { id:"AR",  num:"—",   name:"Arts Room",        type:"special", grade:"All",    cap:"~25"  },
+        { id:"SR",  num:"—",   name:"Sports Room",      type:"sport",   grade:"All",    cap:"—"    },
+        { id:"BC",  num:"—",   name:"Badminton Court",  type:"sport",   grade:"All",    cap:"—"    },
+      ]},
+      { label: "Washrooms", rooms: [
+        { id:"GW1", num:"—", name:"Girls Washroom", type:"wash", grade:"—", cap:"—" },
+        { id:"GW2", num:"—", name:"Boys Washroom",  type:"wash", grade:"—", cap:"—" },
+      ]},
+    ],
+    tags: ["Rooms 101–108","Chemistry Lab","Pre-Primary","Stage","Badminton"]
+  },
+  first: {
+    name: "First Floor",
+    desc: "Classes I–II, IV B, V A&B, VIII B, IX B. Staff Room, Telugu Room 115, Physics Lab 213, Maths Lab 208.",
+    sections: [
+      { label: "Admin & Special", rooms: [
+        { id:"109", num:"109", name:"Staff Room",  type:"office",  grade:"Staff",  cap:"—"   },
+        { id:"115", num:"115", name:"Telugu Room", type:"special", grade:"All",    cap:"~35" },
+        { id:"208", num:"208", name:"Maths Lab",   type:"lab",     grade:"All",    cap:"~30" },
+        { id:"213", num:"213", name:"Physics Lab", type:"lab",     grade:"IX–XII", cap:"~30" },
+      ]},
+      { label: "Classes", rooms: [
+        { id:"110", num:"110", name:"Class I A",    type:"class", grade:"I",    cap:"~40" },
+        { id:"111", num:"111", name:"Class I B",    type:"class", grade:"I",    cap:"~40" },
+        { id:"112", num:"112", name:"Class I C",    type:"class", grade:"I",    cap:"~40" },
+        { id:"113", num:"113", name:"Class II A",   type:"class", grade:"II",   cap:"~40" },
+        { id:"114", num:"114", name:"Class II B",   type:"class", grade:"II",   cap:"~40" },
+        { id:"209", num:"209", name:"Class VIII B", type:"class", grade:"VIII", cap:"~40" },
+        { id:"210", num:"210", name:"Class V A",    type:"class", grade:"V",    cap:"~40" },
+        { id:"211", num:"211", name:"Class V B",    type:"class", grade:"V",    cap:"~40" },
+        { id:"212", num:"212", name:"Class IX B",   type:"class", grade:"IX",   cap:"~40" },
+        { id:"214", num:"214", name:"Class IV B",   type:"class", grade:"IV",   cap:"~40" },
+      ]},
+      { label: "Washrooms", rooms: [
+        { id:"1GW", num:"—", name:"Girls Washroom", type:"wash", grade:"—", cap:"—" },
+        { id:"1BW", num:"—", name:"Boys Washroom",  type:"wash", grade:"—", cap:"—" },
+      ]},
+    ],
+    tags: ["Staff Room","Maths Lab 208","Physics Lab 213","Classes I–IX","Telugu Room"]
+  },
+  second: {
+    name: "Second Floor",
+    desc: "Classes II C, III, IV, VI, VII A, IX A, XI Arts. Bio Lab 220 and Library 216–217.",
+    sections: [
+      { label: "Special & Labs", rooms: [
+        { id:"116", num:"116",     name:"XI Arts",  type:"class",   grade:"XI",     cap:"~35" },
+        { id:"220", num:"220",     name:"Bio Lab",  type:"lab",     grade:"IX–XII", cap:"~30" },
+        { id:"216", num:"216–217", name:"Library",  type:"special", grade:"All",    cap:"~50" },
+      ]},
+      { label: "Classes", rooms: [
+        { id:"117",  num:"117", name:"Class IV C",  type:"class", grade:"IV",  cap:"~40" },
+        { id:"118",  num:"118", name:"Class III B", type:"class", grade:"III", cap:"~40" },
+        { id:"119",  num:"119", name:"Class III A", type:"class", grade:"III", cap:"~40" },
+        { id:"120",  num:"120", name:"Class II C",  type:"class", grade:"II",  cap:"~40" },
+        { id:"121",  num:"121", name:"Class IV A",  type:"class", grade:"IV",  cap:"~40" },
+        { id:"2114", num:"114", name:"Class II B",  type:"class", grade:"II",  cap:"~40" },
+        { id:"215",  num:"215", name:"Class VI A",  type:"class", grade:"VI",  cap:"~40" },
+        { id:"218",  num:"218", name:"Class VI B",  type:"class", grade:"VI",  cap:"~40" },
+        { id:"2IX",  num:"218", name:"Class IX A",  type:"class", grade:"IX",  cap:"~40" },
+        { id:"221",  num:"221", name:"Class VII A", type:"class", grade:"VII", cap:"~40" },
+      ]},
+      { label: "Washrooms", rooms: [
+        { id:"2GW", num:"—", name:"Girls Washroom", type:"wash", grade:"—", cap:"—" },
+        { id:"2BW", num:"—", name:"Boys Washroom",  type:"wash", grade:"—", cap:"—" },
+      ]},
+    ],
+    tags: ["Bio Lab 220","Library 216–217","XI Arts","Classes II–IX","Rooms 114–221"]
+  },
+  third: {
+    name: "Third Floor",
+    desc: "Topmost floor. XI Science & Commerce A&B, VII A&B, Computer Lab 227, Activity Hall 225, Telugu Room 123.",
+    sections: [
+      { label: "Special & Labs", rooms: [
+        { id:"123", num:"123", name:"Telugu Room",   type:"special", grade:"All",  cap:"~35"  },
+        { id:"227", num:"227", name:"Computer Lab",  type:"lab",     grade:"All",  cap:"~30"  },
+        { id:"225", num:"225", name:"Activity Hall", type:"special", grade:"All",  cap:"100+" },
+      ]},
+      { label: "Classes", rooms: [
+        { id:"222", num:"222", name:"XI Science",    type:"class", grade:"XI",  cap:"~35" },
+        { id:"223", num:"223", name:"XI Commerce B", type:"class", grade:"XI",  cap:"~35" },
+        { id:"224", num:"224", name:"Class VII B",   type:"class", grade:"VII", cap:"~40" },
+        { id:"226", num:"226", name:"XI Commerce A", type:"class", grade:"XI",  cap:"~35" },
+        { id:"228", num:"228", name:"Class VII A",   type:"class", grade:"VII", cap:"~40" },
+      ]},
+      { label: "Washrooms", rooms: [
+        { id:"3GW", num:"—", name:"Girls Washroom", type:"wash", grade:"—", cap:"—" },
+      ]},
+    ],
+    tags: ["Computer Lab 227","Activity Hall 225","XI Sci & Comm","Class VII","Telugu Room 123"]
+  }
+};
+
+const FLOORS = ["ground","first","second","third"];
+const LABELS = { ground:"GF", first:"1F", second:"2F", third:"3F" };
+let activeFloor = "ground";
+const isMobile = () => window.innerWidth <= 768;
+
+/* ── SHARED HELPERS ── */
+function getRoom(fk, rid) {
+  let room = null;
+  DATA[fk].sections.forEach(s => s.rooms.forEach(r => { if (r.id === rid) room = r; }));
+  return room;
+}
+function roomDetailHTML(room, fk) {
+  const tmap = { class:"Classroom", lab:"Laboratory", office:"Admin / Office", special:"Special Room", wash:"Washroom", sport:"Sports" };
+  return `
+    <div class="dp-num">${room.num !== '—' ? room.num : '—'}</div>
+    <div class="dp-name">${room.name}</div>
+    <div class="dp-grid">
+      <div class="dp-cell"><div class="dpc-l">Type</div><div class="dpc-v">${tmap[room.type]||room.type}</div></div>
+      <div class="dp-cell"><div class="dpc-l">Grade</div><div class="dpc-v">${room.grade}</div></div>
+      <div class="dp-cell"><div class="dpc-l">Floor</div><div class="dpc-v">${DATA[fk].name}</div></div>
+      <div class="dp-cell"><div class="dpc-l">Capacity</div><div class="dpc-v">${room.cap}</div></div>
+    </div>`;
+}
+
+/* ── DESKTOP: BUILDING ── */
+function buildBuilding() {
+  const b = document.getElementById('building');
+  b.innerHTML = '';
+  ["third","second","first","ground"].forEach((fk, i) => {
+    const fd = DATA[fk];
+    const slab = document.createElement('div');
+    slab.className = 'slab' + (fk === activeFloor ? ' active' : '');
+    slab.id = 'slab-' + fk;
+    slab.onclick = () => selectFloor(fk);
+    const tagsHtml = fd.tags.slice(0,4).map(t => `<span class="slab-tag">${t}</span>`).join('');
+    slab.innerHTML = `
+      <div class="slab-face">
+        <span class="slab-num">${LABELS[fk]}</span>
+        <span class="slab-name">${fd.name}</span>
+        <div class="slab-tags">${tagsHtml}</div>
+      </div>
+      <div class="slab-r"></div>
+      <div class="slab-b"></div>`;
+    b.appendChild(slab);
+    if (i < 3) {
+      const gap = document.createElement('div'); gap.className = 'slab-gap'; b.appendChild(gap);
+    }
+  });
+}
+
+function buildDots() {
+  const wrap = document.getElementById('floorDots');
+  wrap.innerHTML = '';
+  ["third","second","first","ground"].forEach(fk => {
+    const w = document.createElement('div');
+    w.className = 'fdot-wrap' + (fk === activeFloor ? ' active' : '');
+    w.id = 'dwrap-' + fk;
+    w.onclick = () => selectFloor(fk);
+    w.innerHTML = `<div class="fdot" id="dot-${fk}"></div><span class="fdot-lbl">${DATA[fk].name}</span>`;
+    wrap.appendChild(w);
+  });
+}
+
+/* ── MOBILE: BUILDING ── */
+function buildMobileBuilding() {
+  const b = document.getElementById('mobileBuilding');
+  b.innerHTML = '';
+  const vw = Math.min(window.innerWidth, 480);
+  const slabW = Math.max(vw - 80, 220);
+
+  ["third","second","first","ground"].forEach((fk, i) => {
+    const fd = DATA[fk];
+    const slab = document.createElement('div');
+    slab.className = 'slab' + (fk === activeFloor ? ' active' : '');
+    slab.id = 'mslab-' + fk;
+    slab.style.width = slabW + 'px';
+    slab.style.height = '52px';
+    slab.onclick = () => selectFloor(fk);
+
+    const sidew = document.createElement('div');
+    sidew.className = 'slab-r';
+    sidew.style.height = '52px';
+
+    const bottom = document.createElement('div');
+    bottom.className = 'slab-b';
+    bottom.style.width = slabW + 'px';
+
+    slab.innerHTML = `
+      <div class="slab-face" style="padding:0 14px;">
+        <span class="slab-num">${LABELS[fk]}</span>
+        <span class="slab-name" style="font-size:0.72rem;">${fd.name}</span>
+      </div>`;
+    slab.appendChild(sidew);
+    slab.appendChild(bottom);
+    b.appendChild(slab);
+
+    const gapEl = document.createElement('div');
+    gapEl.className = 'slab-gap';
+    gapEl.style.width = slabW + 'px';
+    if (i < 3) b.appendChild(gapEl);
+  });
+}
+
+/* ── MOBILE: TABS ── */
+function buildMobileTabs() {
+  const wrap = document.getElementById('mobileFloorTabs');
+  wrap.innerHTML = '<div class="mft-inner" id="mftInner"></div>';
+  const inner = document.getElementById('mftInner');
+  FLOORS.forEach(fk => {
+    const btn = document.createElement('button');
+    btn.className = 'mft-btn' + (fk === activeFloor ? ' active' : '');
+    btn.id = 'mftbtn-' + fk;
+    btn.innerHTML = `<span class="mft-label">${LABELS[fk]}</span><span class="mft-sub">${DATA[fk].name}</span>`;
+    btn.onclick = () => selectFloor(fk);
+    inner.appendChild(btn);
+  });
+}
+
+/* ── SELECT FLOOR ── */
+function selectFloor(fk) {
+  activeFloor = fk;
+  const fd = DATA[fk];
+
+  // desktop slabs & dots
+  FLOORS.forEach(f => {
+    const s = document.getElementById('slab-' + f);
+    if (s) s.className = 'slab' + (f === fk ? ' active' : '');
+    const dw = document.getElementById('dwrap-' + f);
+    if (dw) dw.className = 'fdot-wrap' + (f === fk ? ' active' : '');
+    // mobile slabs
+    const ms = document.getElementById('mslab-' + f);
+    if (ms) ms.className = 'slab' + (f === fk ? ' active' : '');
+    // mobile tabs
+    const mb = document.getElementById('mftbtn-' + f);
+    if (mb) mb.className = 'mft-btn' + (f === fk ? ' active' : '');
+  });
+
+  // desktop panel
+  document.getElementById('panelName').textContent = fd.name;
+  document.getElementById('panelDesc').textContent = fd.desc;
+  renderRooms(fk, 'roomsScroll', false);
+  document.getElementById('detailPane').innerHTML = `<div class="dp-empty">— select a room —</div>`;
+
+  // mobile panel
+  document.getElementById('mobilePanelName').textContent = fd.name;
+  document.getElementById('mobilePanelDesc').textContent = fd.desc;
+  renderRooms(fk, 'mobileRoomsScroll', true);
+}
+
+/* ── RENDER ROOMS ── */
+function renderRooms(fk, containerId, mobile) {
+  const fd = DATA[fk];
+  let html = '';
+  fd.sections.forEach(sec => {
+    html += `<div class="sec-lbl">${sec.label}</div>`;
+    sec.rooms.forEach(r => {
+      const clickFn = mobile
+        ? `openModal('${r.id}','${fk}')`
+        : `selectRoom('${r.id}','${fk}')`;
+      html += `<div class="room-row" id="${mobile?'m':''}row-${r.id}" onclick="${clickFn}">
+        <div class="rr-dot t-${r.type}"></div>
+        <span class="rr-name">${r.name}</span>
+        <span class="rr-num">${r.num !== '—' ? r.num : ''}</span>
+      </div>`;
+    });
+  });
+  document.getElementById(containerId).innerHTML = html;
+}
+
+/* ── DESKTOP: SELECT ROOM ── */
+function selectRoom(rid, fk) {
+  document.querySelectorAll('#roomsScroll .room-row').forEach(r => r.classList.remove('sel'));
+  const row = document.getElementById('row-' + rid);
+  if (row) row.classList.add('sel');
+  const room = getRoom(fk, rid);
+  if (!room) return;
+  document.getElementById('detailPane').innerHTML = roomDetailHTML(room, fk);
+}
+
+/* ── MOBILE: MODAL ── */
+function openModal(rid, fk) {
+  // highlight
+  document.querySelectorAll('#mobileRoomsScroll .room-row').forEach(r => r.classList.remove('sel'));
+  const row = document.getElementById('mrow-' + rid);
+  if (row) row.classList.add('sel');
+
+  const room = getRoom(fk, rid);
+  if (!room) return;
+  document.getElementById('modalContent').innerHTML = roomDetailHTML(room, fk);
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal(e) {
+  if (e.target === document.getElementById('modalOverlay')) {
+    document.getElementById('modalOverlay').classList.remove('open');
+  }
+}
+
+/* ── INIT ── */
+buildBuilding();
+buildDots();
+buildMobileBuilding();
+buildMobileTabs();
+selectFloor('ground');
+
+window.addEventListener('resize', () => {
+  buildMobileBuilding();
+});
+</script>
+</body>
+</html>
